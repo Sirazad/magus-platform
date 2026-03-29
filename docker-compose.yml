@@ -39,6 +39,22 @@ services:
       - platform-net
     restart: unless-stopped
 
+  manna-backend:
+    build:
+      context: ../manna_regen/backend
+    networks:
+      - platform-net
+    restart: unless-stopped
+
+  manna-frontend:
+    build:
+      context: ../manna_regen/frontend
+    depends_on:
+      - manna-backend
+    networks:
+      - platform-net
+    restart: unless-stopped
+
   landing:
     build:
       context: ../magus-landing
@@ -54,6 +70,7 @@ services:
     depends_on:
       - frontend
       - landing
+      - manna-frontend
     networks:
       - platform-net
     restart: unless-stopped
