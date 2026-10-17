@@ -4,7 +4,7 @@ services:
     container_name: platform-proxy
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8081:80"
+      - "80:80"
     networks:
       - platform-net
 
