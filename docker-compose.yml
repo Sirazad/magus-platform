@@ -1,82 +1,13 @@
 services:
-  postgres:
-    image: postgres:15-alpine
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    volumes:
-      - inventory-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - platform-net
-    restart: unless-stopped
-
-  backend:
-    build:
-      context: ../inventory/backend
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - platform-net
-    restart: unless-stopped
-
-  frontend:
-    build:
-      context: ../inventory/frontend
-    depends_on:
-      - backend
-    networks:
-      - platform-net
-    restart: unless-stopped
-
-  manna-backend:
-    build:
-      context: ../manna_regen/backend
-    networks:
-      - platform-net
-    restart: unless-stopped
-
-  manna-frontend:
-    build:
-      context: ../manna_regen/frontend
-    depends_on:
-      - manna-backend
-    networks:
-      - platform-net
-    restart: unless-stopped
-
-  landing:
-    build:
-      context: ../magus-landing
-    networks:
-      - platform-net
-    restart: unless-stopped
-
   nginx-proxy:
-    build:
-      context: ./nginx-proxy
+    build: ./nginx-proxy
+    container_name: platform-proxy
+    restart: unless-stopped
     ports:
-      - "80:80"
-    depends_on:
-      - frontend
-      - landing
-      - manna-frontend
+      - "127.0.0.1:8081:80"
     networks:
       - platform-net
-    restart: unless-stopped
-
-volumes:
-  inventory-data:
 
 networks:
   platform-net:
+    external: true
