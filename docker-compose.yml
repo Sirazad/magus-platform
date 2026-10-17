@@ -8,6 +8,13 @@ services:
     networks:
       - platform-net
 
+  landing:
+    build: ../magus-landing
+    container_name: landing
+    restart: unless-stopped
+    networks:
+      - platform-net
+
 networks:
   platform-net:
     external: true
